@@ -1,30 +1,33 @@
 package com.example.contactform;
 
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import com.example.contactform.entity.Contact;
+import com.example.contactform.repository.ContactRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 public class ContactController {
 
-    @GetMapping("/test")
-    public String test() {
-        return "Controller Working";
-    }
+    @Autowired
+    private ContactRepository repository;
 
     @PostMapping("/contact")
-    public String handleContact(
+    public String saveContact(
             @RequestParam String name,
             @RequestParam String email,
             @RequestParam String message) {
 
-        System.out.println("=================================");
-        System.out.println("Name    : " + name);
-        System.out.println("Email   : " + email);
-        System.out.println("Message : " + message);
-        System.out.println("=================================");
+        Contact contact = new Contact(name, email, message);
+
+        repository.save(contact);
 
         return "Form Submitted Successfully!";
+    }
+
+    @GetMapping("/contacts")
+    public List<Contact> getAllContacts() {
+        return repository.findAll();
     }
 }
